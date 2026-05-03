@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link rel="manifest" href="manifest.json">
+<title>FSOCIETY SCANNER</title>
+<style>
+body{margin:0;background:#0a0a0a;color:#ff0033;font-family:monospace;text-align:center;overflow:hidden;}
+canvas{position:fixed;top:0;left:0;z-index:-2;}
+.bg{position:fixed;width:100%;height:100%;background: radial-gradient(circle, rgba(255,0,50,0.15), black 70%);z-index:-1;}
+.auth{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;}
+input{padding:12px;margin:10px;width:240px;background:black;border:1px solid red;color:red;}
+button{padding:12px 20px;background:red;border:none;color:white;cursor:pointer;font-size:16px;}
+button:hover{background:#ff1a4d;transform:scale(1.05);}
+.glitch{font-size:40px;animation:glitch 1s infinite;}
+@keyframes glitch{0%{text-shadow:2px 2px red;}25%{text-shadow:-2px 2px red;}50%{text-shadow:2px -2px red;}75%{text-shadow:-2px -2px red;}100%{text-shadow:2px 2px red;}}
+.loading{display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:22px;}
+.mask{display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;}
+#hackText{font-size:26px;border-right:2px solid red;white-space:nowrap;overflow:hidden;animation:typing 2s steps(40,end), blink .7s infinite;}
+@keyframes typing{from{width:0}to{width:100%}}
+@keyframes blink{50%{border-color:transparent;}}
+.panel{display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);}
+.box{background:rgba(0,0,0,0.85);border:1px solid red;padding:30px;border-radius:15px;box-shadow:0 0 30px red;text-align:center;}
+#ipBox{width:400px;height:150px;background:black;color:red;border:1px solid red;overflow-y:auto;margin:20px auto 0 auto;padding:10px;text-align:left;font-family:monospace;}
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+<div class="bg"></div>
+
+<!-- NORMAL LOGIN -->
+<div class="auth" id="auth">
+<h1 class="glitch">FSOCIETY ACCESS</h1>
+<input id="user" placeholder="username">
+<input id="pass" type="password" placeholder="password">
+<div id="error" style="color:#ff4d4d;font-size:14px;"></div>
+<button onclick="register()">REGISTER</button>
+<button onclick="login()">LOGIN</button>
+</div>
+
+<!-- LOADING -->
+<div class="loading" id="loading">SİSTEME GİRİLİYOR...</div>
+
+<!-- TERMINAL / HACK TEXT -->
+<div class="mask" id="mask">
+<h1 id="hackText">ID SORGULAMA SİSTEMİNE ERİŞİLİYOR...</h1>
+</div>
+
+<!-- PANEL -->
+<div class="panel" id="panel">
+<div class="box">
+<h2>KULLANICI PANELİ</h2>
+<input id="input" placeholder="Discord ID / Username">
+<button onclick="search()">ARA</button>
+<div id="result"></div>
+<h3>Siteye giren IP’ler:</h3>
+<div id="ipBox"></div>
+</div>
+</div>
+
+<!-- REFERANS KODU (ADMIN) -->
+<div class="auth" id="referenceAuth" style="position:absolute;top:10%;left:50%;transform:translateX(-50%);text-align:center;">
+<h2 class="glitch">ADMIN REFERENCE ACCESS</h2>
+<input id="refCode" placeholder="Referans Kodu" style="padding:12px;margin:10px;width:240px;background:black;border:1px solid red;color:red;">
+<div id="refError" style="color:#ff4d4d;font-size:14px;"></div>
+<button onclick="checkReference()">GİRİŞ</button>
+</div>
+
+<script>
+// MATRIX
+const canvas=document.getElementById("matrix");
+const ctx=canvas.getContext("2d");
+canvas.height=window.innerHeight;
+canvas.width=window.innerWidth;
+let letters="01".split(""),fontSize=14,columns=canvas.width/fontSize,drops=[];
+for(let x=0;x<columns;x++) drops[x]=1;
+function draw(){ctx.fillStyle="rgba(0,0,0,0.05)";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#ff0033";ctx.font=fontSize+"px monospace";for(let i=0;i<drops.length;i++){let text=letters[Math.floor(Math.random()*letters.length)];ctx.fillText(text,i*fontSize,drops[i]*fontSize);if(drops[i]*fontSize>canvas.height&&Math.random()>0.975)drops[i]=0;drops[i]++}}
+setInterval(draw,33);
+
+// ŞİFRE KURALI
+function validPassword(p){return p.length>=8 && /[A-Z]/.test(p) && /[0-9]/.test(p);}
+
+// KAYIT
+function register(){let u=user.value,p=pass.value;if(!validPassword(p)){error.innerText="Şifre min 8 karakter, büyük harf ve sayı içermeli";return;}localStorage.setItem(u,p);error.innerText="";alert("Kayıt başarılı");}
+
+// NORMAL LOGIN
+function login(){
+let kayit=localStorage.getItem(user.value);
+if(kayit===pass.value){
+auth.style.display="none";
+document.getElementById("referenceAuth").style.display="none"; // referans kutusunu gizle
+loading.style.display="block";
+setTimeout(()=>{loading.style.display="none";mask.style.display="block";},2000);
+setTimeout(()=>{mask.style.display="none";panel.style.display="block";},4500);
+}else{error.innerText="Hatalı giriş";}
+}
+
+// DEMO SEARCH
+function search(){let val=input.value;if(val===""){alert("ID gir"); return;}result.innerText="User: user_"+val+" | ID: "+val;}
+
+// REFERANS KODU (ADMIN) - DJAGWJ812
+function checkReference(){
+    const code = document.getElementById("refCode").value;
+    const refErr = document.getElementById("refError");
+    if(code==="DJAGWJ812"){
+        document.getElementById("referenceAuth").style.display="none";
+        panel.style.display="block";
+        getRealIP(); // admin IP paneli görünür
+    } else {
+        refErr.innerText="Geçersiz referans kodu!";
+    }
+}
+
+// GERÇEK IP ÇEKME
+async function getRealIP(){
+    try{
+        let res = await fetch('https://api.ipify.org?format=json');
+        let data = await res.json();
+        let ip = data.ip;
+        let box = document.getElementById("ipBox");
+        let p = document.createElement("p");
+        p.innerText = ip + " - " + new Date().toLocaleString();
+        box.appendChild(p);
+    } catch(e){console.log("IP alınamadı:",e);}
+}
+</script>
+</body>
+</html>
